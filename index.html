@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>РАЙД СМАРТ • Мотошкола на всесезонной крытой площадке</title>
+  <meta name="description" content="Мотошкола «Райд Смарт» — запись на тренировки на всесезонной крытой площадке, расписание, баланс занятий и управление парком мотоциклов.">
+  <meta name="theme-color" content="#0A0A0B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Райд Смарт">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230A0A0B%22/><path d=%22M20 50 A30 30 0 1 1 80 50 A30 30 0 0 1 20 50 Z%22 fill=%22%23D9468F%22/><circle cx=%2250%22 cy=%2250%22 r=%2218%22 fill=%22%23FFFFFF%22/></svg>">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%A0%D0%B0%D0%B9%D0%B4%20%D0%A1%D0%BC%D0%B0%D1%80%D1%82%22%2C%22short_name%22%3A%22RideSmart%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230A0A0B%22%2C%22theme_color%22%3A%22%230A0A0B%22%7D">
+
+  <style>
+    /* Reset & Base Fonts */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-black: #0A0A0B;
+      --card-bg: #151518;
+      --card-elevated: #1C1C20;
+      --border-color: #27272A;
+      --border-subtle: #1E1E22;
+      --border-contrast: #374151;
+      --btn-inactive-bg: #1F2229;
+      --text-inactive: #D1D5DB;
+
+      --pink-primary: #D9468F;
+      --pink-dark: #B82E71;
+      --pink-light: #F072AF;
+      --pink-glow: rgba(217, 70, 143, 0.25);
+
+      --text-white: #FFFFFF;
+      --text-gray: #A1A1AA;
+      --text-muted: #71717A;
+
+      --green-status: #22C55E;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --red-status: #EF4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --amber-status: #F59E0B;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --blue-status: #38BDF8;
+      --blue-bg: rgba(56, 189, 248, 0.15);
+
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #050506;
+      color: var(--text-white);
+      font-family: var(--font-family);
+      line-height: 1.4;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* App Frame Container: Centers nicely on desktop, fills mobile */
+    #app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-black);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+      padding-bottom: 76px; /* Space for bottom nav */
+    }
+
+    /* Sticky Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 11, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--pink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px var(--pink-glow);
+    }
+
+    .logo-badge svg {
+      width: 24px;
+      height: 24px;
+      fill: #FFFFFF;
+    }
+
+    .brand-text h1 {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-text h1 span {
+      color: var(--pink-primary);
+    }
+
+    .brand-text p {
+      font-size: 10px;
+      color: var(--text-gray);
+      margin-top: 2px;
+    }
+
+    .btn-reset {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-gray);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--pink-primary);
+      color: var(--text-white);
+    }
+
+    .btn-reset svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--pink-primary);
+    }
+
+    /* Role Switcher Toggle */
+    .role-switcher {
+      display: flex;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .role-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-gray);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .role-btn.active {
+      background: var(--pink-primary);
+      color: var(--text-white);
+      box-shadow: 0 2px 8px var(--pink-glow);
+    }
+
+    .role-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Main Content Area */
+    main {
+      flex: 1;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--pink-primary);
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: var(--text-gray);
+    }
+
+    /* Student Profile Card */
+    .profile-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .avatar-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #FFF;
+    }
+
+    .avatar-info h2 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .course-badge {
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(217, 70, 143, 0.2);
+      border: 1px solid rgba(217, 70, 143, 0.4);
+      color: var(--pink-light);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .contract-no {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .btn-buy {
+      background: var(--pink-primary);
+      border: none;
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 10px var(--pink-glow);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-buy:active {
+      transform: scale(0.97);
+    }
+
+    .balance-box {
+      margin-top: 12px;
+      background: var(--bg-black);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      color: var(--text-gray);
+    }
+
+    .balance-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--pink-light);
+      line-height: 1;
+    }
+
+    .balance-total {
+      font-size: 13px;
+      color: var(--text-gray);
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-status);
+      color: var(--green-status);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border-color);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--pink-primary);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    /* Date Ribbon Horizontal Scroll */
+    .date-ribbon {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .date-ribbon::-webkit-scrollbar { display: none; }
+
+    .date-card {
+      min-width: 90px;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .date-card.active {
+      background: rgba(217, 70, 143, 0.2);
+      border: 1.5px solid var(--pink-primary);
+    }
+
+    .date-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-gray);
+    }
+    .date-card.active .date-dow {
+      color: var(--pink-light);
+    }
+
+    .date-dom {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-white);
+      margin-top: 3px;
+    }
+
+    /* Duration Selector */
+    .duration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .duration-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .duration-btn.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      box-shadow: 0 2px 10px var(--pink-glow);
+    }
+
+    .duration-btn.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .duration-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .duration-sub {
+      font-size: 10px;
+      color: var(--text-gray);
+      margin-top: 2px;
+    }
+    .duration-btn.active .duration-sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* 2x2 Instructor Grid */
+    .instructor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .instructor-btn {
+      height: 50px;
+      background: var(--btn-inactive-bg);
+      border: 1px solid var(--border-contrast);
+      color: var(--text-inactive);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 8px;
+      transition: all 0.2s;
+    }
+
+    .instructor-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .instructor-btn.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 2px 10px var(--pink-glow);
+    }
+
+    /* Hourly Slots Grid */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .slot-box {
+      height: 58px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      transition: all 0.2s;
+    }
+
+    .slot-time {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .slot-label {
+      font-size: 9px;
+      color: var(--text-gray);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 90%;
+    }
+
+    .slot-box.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      box-shadow: 0 2px 10px var(--pink-glow);
+    }
+    .slot-box.active .slot-label {
+      color: #FFFFFF;
+    }
+
+    .slot-box.occupied {
+      background: #111113;
+      border-color: var(--border-subtle);
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+    .slot-box.occupied .slot-time {
+      color: var(--text-muted);
+    }
+    .slot-box.occupied .slot-label {
+      color: var(--red-status);
+      font-weight: 600;
+    }
+
+    /* Motorcycles Park Grid */
+    .moto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .moto-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .moto-card.active {
+      background: rgba(217, 70, 143, 0.15);
+      border: 1.5px solid var(--pink-primary);
+    }
+
+    .moto-card.maintenance {
+      background: #111113;
+      border-color: var(--border-subtle);
+      cursor: not-allowed;
+    }
+
+    .moto-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .moto-top svg {
+      width: 22px;
+      height: 22px;
+      fill: var(--text-white);
+    }
+    .moto-card.active .moto-top svg {
+      fill: var(--pink-primary);
+    }
+    .moto-card.maintenance .moto-top svg {
+      fill: var(--text-muted);
+    }
+
+    .moto-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .moto-badge.green {
+      background: var(--green-bg);
+      color: var(--green-status);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .moto-badge.amber {
+      background: var(--amber-bg);
+      color: var(--amber-status);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .moto-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .moto-card.maintenance .moto-name {
+      color: var(--text-muted);
+    }
+
+    .moto-engine {
+      font-size: 11px;
+      color: var(--text-gray);
+    }
+    .moto-card.maintenance .moto-engine {
+      color: var(--text-muted);
+    }
+
+    /* Venue Note Card */
+    .venue-card {
+      background: var(--bg-black);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .venue-card svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--pink-primary);
+      flex-shrink: 0;
+    }
+    .venue-info h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+    .venue-info p {
+      font-size: 11px;
+      color: var(--text-gray);
+      margin-top: 1px;
+    }
+
+    /* Submit Booking Button */
+    .btn-submit {
+      width: 100%;
+      height: 52px;
+      background: var(--pink-primary);
+      border: none;
+      border-radius: 14px;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--pink-glow);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-submit:disabled {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-submit:not(:disabled):active {
+      transform: scale(0.98);
+    }
+
+    /* Sessions Cards (Upcoming & Past) */
+    .session-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .session-card.urgent {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slot-pill {
+      background: var(--pink-primary);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .session-date {
+      font-size: 14px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .details-box {
+      background: var(--bg-black);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-gray);
+    }
+    .detail-item b {
+      color: var(--text-white);
+    }
+    .detail-item svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--pink-primary);
+    }
+
+    .session-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      height: 40px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-white);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      flex: 1;
+      height: 40px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--red-status);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    /* Admin Summary Bar */
+    .summary-bar {
+      display: flex;
+      justify-content: space-around;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .summary-item {
+      text-align: center;
+    }
+    .summary-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--pink-light);
+    }
+    .summary-lbl {
+      font-size: 10px;
+      color: var(--text-gray);
+      margin-top: 2px;
+    }
+    .summary-divider {
+      width: 1px;
+      background: var(--border-color);
+      height: 36px;
+      align-self: center;
+    }
+
+    /* Admin Instructor Filter Chips */
+    .filter-chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-chips-row::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      padding: 7px 12px;
+      background: var(--btn-inactive-bg);
+      border: 1px solid var(--border-contrast);
+      color: var(--text-inactive);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip-btn.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      color: #FFF;
+      font-weight: 700;
+    }
+
+    /* Admin Slot Rows */
+    .admin-slot-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .admin-slot-card.blocked {
+      background: #191612;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .admin-slot-card.completed {
+      background: #121B14;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .slot-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slot-tag {
+      background: var(--pink-primary);
+      color: #FFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .slot-tag.gray {
+      background: var(--border-color);
+      color: var(--text-gray);
+    }
+    .slot-user {
+      font-size: 13px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .btn-act-done {
+      flex: 1;
+      height: 34px;
+      background: var(--green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: var(--green-status);
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-act-noshow {
+      flex: 1;
+      height: 34px;
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: var(--red-status);
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-act-cancel {
+      flex: 0.8;
+      height: 34px;
+      background: var(--bg-black);
+      border: 1px solid var(--border-color);
+      color: var(--text-gray);
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Garage Item Row */
+    .garage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    .garage-row.repair {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: #161313;
+    }
+
+    /* Switch Component */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #2A2020;
+      transition: .3s;
+      border-radius: 24px;
+      border: 1px solid var(--border-color);
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 2px; bottom: 2px;
+      background-color: var(--amber-status);
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--pink-primary);
+      border-color: var(--pink-primary);
+    }
+    input:checked + .slider:before {
+      transform: translateX(20px);
+      background-color: #FFFFFF;
+    }
+
+    /* Bottom Navigation Bar */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 64px;
+      background: rgba(21, 21, 24, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 40;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-gray);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s;
+      padding: 6px 16px;
+      border-radius: 12px;
+    }
+
+    .nav-item.active {
+      color: var(--pink-light);
+      font-weight: 700;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+    }
+
+    /* Modal Dialog Backdrop & Card */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-gray);
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Tariff Package Item in Modal */
+    .package-item {
+      background: var(--bg-black);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .package-item.selected {
+      border: 2px solid var(--pink-primary);
+      background: rgba(217, 70, 143, 0.12);
+    }
+    .pkg-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .package-item.selected .pkg-title {
+      color: var(--pink-light);
+    }
+    .pkg-hit {
+      background: var(--pink-primary);
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .pkg-sub {
+      font-size: 11px;
+      color: var(--text-gray);
+      margin-top: 2px;
+    }
+    .pkg-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: #FFF;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card-elevated);
+      color: #FFF;
+      border: 1px solid var(--pink-primary);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 120;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      text-align: center;
+      max-width: 90%;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Gear Checklist */
+    .gear-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .gear-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-contrast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-black);
+      flex-shrink: 0;
+    }
+    .gear-item.checked .gear-checkbox {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+    }
+    .gear-checkbox svg {
+      width: 13px;
+      height: 13px;
+      stroke: #FFF;
+      display: none;
+    }
+    .gear-item.checked .gear-checkbox svg {
+      display: block;
+    }
+
+    /* Exercise Accordion */
+    .exercise-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .exercise-header {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .exercise-body {
+      padding: 0 14px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 4px;
+      padding-top: 10px;
+    }
+    .exercise-card.open {
+      border-color: rgba(217, 70, 143, 0.5);
+    }
+    .exercise-card.open .exercise-body {
+      display: flex;
+    }
+    .exercise-card.open .ex-arrow {
+      transform: rotate(180deg);
+    }
+    .ex-arrow {
+      transition: transform 0.2s;
+      color: var(--text-gray);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- Sticky Header -->
+    <header>
+      <div class="brand-row">
+        <div class="brand-left" onclick="showToast('Мотошкола «Райд Смарт» • Закрытый крытый мототрек')">
+          <div class="logo-badge">
+            <!-- Helmet with Pink Brain Icon -->
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2C7.5 2 3.8 5.4 3.5 10c-.3 4.5 2.5 8.5 6.8 9.6l.7 2.4h2l.7-2.4c4.3-1.1 7.1-5.1 6.8-9.6C20.2 5.4 16.5 2 12 2zm0 3c1.7 0 3 1.3 3 3 0 .8-.3 1.5-.8 2H9.8c-.5-.5-.8-1.2-.8-2 0-1.7 1.3-3 3-3zm-4 7h8c-.5 3-3.2 5-6 4.9-1.5 0-2.8-.7-3.6-1.8L8 12z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>РАЙД <span>СМАРТ</span></h1>
+            <p>Води с умом • Всесезонная крытая площадка</p>
+          </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetDemoData()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Сброс
+        </button>
+      </div>
+
+      <!-- Role Switcher -->
+      <div class="role-switcher">
+        <button id="btn-role-student" class="role-btn active" onclick="switchRole('student')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          Ученик (Ирина)
+        </button>
+        <button id="btn-role-admin" class="role-btn" onclick="switchRole('admin')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/>
+          </svg>
+          Админ / Инструктор
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Dynamic Container -->
+    <main id="main-content">
+      <!-- Injected via JavaScript based on role and tab -->
+    </main>
+
+    <!-- Bottom Navigation Bar (Visible in Student mode) -->
+    <nav class="bottom-nav" id="student-bottom-nav">
+      <button class="nav-item active" id="nav-btn-booking" onclick="switchStudentTab('booking')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Запись</span>
+      </button>
+
+      <button class="nav-item" id="nav-btn-lessons" onclick="switchStudentTab('lessons')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"></polyline>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <span>Мои занятия</span>
+      </button>
+
+      <button class="nav-item" id="nav-btn-theory" onclick="switchStudentTab('theory')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        <span>Площадка</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Modal: Buy Lessons Package -->
+  <div class="modal-overlay" id="modal-buy-lessons">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Пополнение занятий</h3>
+          <p style="font-size: 11px; color: var(--text-gray);">Пакеты тренировок на крытой площадке</p>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('modal-buy-lessons')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="package-item" id="pkg-item-1" onclick="selectPackage(1, '1 тренировка', 1)">
+          <div>
+            <div class="pkg-title">1 тренировка</div>
+            <div class="pkg-sub">Разовое индивидуальное занятие</div>
+          </div>
+          <div class="pkg-price">2 500 ₽</div>
+        </div>
+
+        <div class="package-item selected" id="pkg-item-5" onclick="selectPackage(5, '5 тренировок', 5)">
+          <div>
+            <div class="pkg-title">5 тренировок <span class="pkg-hit">ХИТ</span></div>
+            <div class="pkg-sub">Популярный выбор • Абонемент на 5 занятий</div>
+          </div>
+          <div class="pkg-price">12 500 ₽</div>
+        </div>
+
+        <div class="package-item" id="pkg-item-10" onclick="selectPackage(10, '10 тренировок', 10)">
+          <div>
+            <div class="pkg-title">10 тренировок</div>
+            <div class="pkg-sub">Полный курс • Выгода 5 100 ₽</div>
+          </div>
+          <div class="pkg-price">19 900 ₽</div>
+        </div>
+      </div>
+
+      <div style="background: var(--bg-black); padding: 10px; border-radius: 10px; font-size: 11px; color: var(--text-gray); border: 1px solid var(--border-subtle); display: flex; gap: 6px; align-items: center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        В стоимость входят: учебный мотоцикл, полный комплект защитной экипировки, топливо и инструктор.
+      </div>
+
+      <button class="btn-submit" onclick="submitPackageRequest()">
+        Оставить заявку администратору
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Reschedule Session -->
+  <div class="modal-overlay" id="modal-reschedule">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Перенос тренировки</h3>
+          <p id="reschedule-curr-info" style="font-size: 11px; color: var(--pink-light);">Текущая запись: ...</p>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('modal-reschedule')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div style="font-size: 12px; font-weight: 700;">Выберите новую дату:</div>
+      <div class="date-ribbon" id="reschedule-date-ribbon"></div>
+
+      <div style="font-size: 12px; font-weight: 700;">Выберите новый почасовой слот:</div>
+      <div class="slots-grid" id="reschedule-slots-grid"></div>
+
+      <button class="btn-submit" onclick="confirmReschedule()">Подтвердить перенос</button>
+    </div>
+  </div>
+
+  <!-- Modal: Cancel Session Confirmation -->
+  <div class="modal-overlay" id="modal-cancel">
+    <div class="modal-card" id="modal-cancel-card">
+      <div class="modal-header">
+        <h3 id="cancel-title">Отмена тренировки</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-cancel')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="cancel-desc" style="background: var(--bg-black); padding: 12px; border-radius: 12px; font-size: 12px; line-height: 1.5; border: 1px solid var(--border-color);">
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-secondary" onclick="closeModal('modal-cancel')">Оставить</button>
+        <button class="btn-cancel" onclick="executeCancelSession()">Да, отменить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Block Slot -->
+  <div class="modal-overlay" id="modal-block-slot">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>Блокировка окна</h3>
+          <p id="block-slot-info" style="font-size: 11px; color: var(--pink-light);">Слот: ...</p>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('modal-block-slot')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;" id="block-reasons-list">
+        <!-- Injected via JS -->
+      </div>
+
+      <button class="btn-submit" onclick="confirmBlockSlot()">Заблокировать окно</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification element -->
+  <div id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       RIDE SMART PWA STATE & LOGIC
+       ===================================================================== */
+    const STORAGE_KEY = 'ridesmart_pwa_state_v2';
+
+    // Instructors: Real names (Алексей, Александр, Анна)
+    const DEFAULT_INSTRUCTORS = [
+      { id: 'inst_1', name: 'Алексей', title: 'Старший инструктор' },
+      { id: 'inst_2', name: 'Александр', title: 'Инструктор категории А' },
+      { id: 'inst_3', name: 'Анна', title: 'Инструктор базового курса' }
+    ];
+
+    // Motorcycle Park (6 bikes)
+    const DEFAULT_MOTORCYCLES = [
+      { id: 'moto_1', model: 'Yamaha YBR 125', category: 'Лёгкий старт', engine: '124 см³ • 10 л.с.', status: 'ACTIVE', plate: 'A 101 MO 77' },
+      { id: 'moto_2', model: 'Bajaj Boxer 150', category: 'Классика', engine: '144 см³ • 12 л.с.', status: 'ACTIVE', plate: 'A 102 MO 77' },
+      { id: 'moto_3', model: 'Honda XR 125L', category: 'Эндуро', engine: '124 см³ • 11 л.с.', status: 'ACTIVE', plate: 'A 103 MO 77' },
+      { id: 'moto_4', model: 'KTM Duke 200', category: 'Город / Стрит', engine: '199 см³ • 26 л.с.', status: 'ACTIVE', plate: 'A 104 MO 77' },
+      { id: 'moto_5', model: 'Voge 300AC', category: 'Средний класс', engine: '292 см³ • 29 л.с.', status: 'ACTIVE', plate: 'A 105 MO 77' },
+      { id: 'moto_6', model: 'Royal Enfield Himalayan', category: 'Турэндуро', engine: '411 см³ • 24 л.с.', status: 'MAINTENANCE', plate: 'A 106 MO 77' }
+    ];
+
+    // Hourly Slots 09:00 - 20:00
+    const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+
+    // Default Equipment Checklist
+    const DEFAULT_GEAR = [
+      { id: 'g1', title: 'Шлем (интеграл или модуляр)', desc: 'С чистым визором и надёжной застёжкой', checked: true },
+      { id: 'g2', title: 'Мотокуртка с защитой (черепаха)', desc: 'Вставки для локтей, плеч и спины', checked: true },
+      { id: 'g3', title: 'Мотоперчатки с костяшками', desc: 'Жёсткая защита суставов и ладони', checked: true },
+      { id: 'g4', title: 'Мотоботы / берцы', desc: 'Фиксация голеностопа и плотная подошва', checked: false },
+      { id: 'g5', title: 'Наколенники / мотоштаны', desc: 'Защита коленных суставов от скручивания', checked: true }
+    ];
+
+    // Exercises
+    const EXERCISES = [
+      {
+        id: 'ex1',
+        title: 'Габаритный коридор',
+        subtitle: 'Прямолинейное движение на сверхмалой скорости',
+        goal: 'Двигаться со скоростью 3-5 км/ч, сохраняя идеальное равновесие без касания асфальта ногами.',
+        tips: [
+          'Смотрите строго вперёд на линию горизонта, а не под переднее колесо.',
+          'Держите ровный газ чуть выше холостых и регулируйте тягу "серой зоной" сцепления.',
+          'Мягко поджимайте задний тормоз — это вытягивает мотоцикл в струну.'
+        ],
+        mistakes: ['Взгляд в асфальт под колесо', 'Резкий сброс газа', 'Использование переднего тормоза на околонулевой скорости']
+      },
+      {
+        id: 'ex2',
+        title: 'Восьмёрка',
+        subtitle: 'Развороты в ограниченном пространстве',
+        goal: 'Контролируемый наклон байка, поворот головы до упора и уверенное прохождение кругов радиусом 3.5 м.',
+        tips: [
+          'Поворачивайте голову на 90° в сторону поворота заранее: мотоцикл едет туда, куда смотрит райдер.',
+          'Плотно прижимайте колени к баку, расслабьте плечи.',
+          'Используйте контрсмещение: наклоняйте байк под собой внутрь поворота.'
+        ],
+        mistakes: ['Попытка рулить руками с зажатыми плечами', 'Взгляд на конусы габарита']
+      },
+      {
+        id: 'ex3',
+        title: 'Змейка',
+        subtitle: 'Динамическое маневрирование и перекладка',
+        goal: 'Ритмичная перекладка веса с одного борта на другой между конусами без потери динамики.',
+        tips: [
+          'Держите постоянную ровную тягу.',
+          'Инициируйте вход загрузкой внутренней подножки и контррулением.',
+          'Взгляд направлен на следующий конус, пока объезжаете текущий.'
+        ],
+        mistakes: ['Слишком позднее начало маневра', 'Дёрганая работа ручкой газа']
+      },
+      {
+        id: 'ex4',
+        title: 'Скоростное маневрирование',
+        subtitle: 'Слалом на скорости, разворот и остановка в створе',
+        goal: 'Совмещение скоростного участка, переключения передач, быстрого слалома и точной остановки.',
+        tips: [
+          'Энергичный разгон на 1-й, уверенный переход на 2-ю передачу.',
+          'При торможении упритесь в подножки и сместите таз назад.',
+          'Остановка строго в контрольной зоне без вылета за стоп-линию.'
+        ],
+        mistakes: ['Недостаточная скорость на прямике', 'Смазанное торможение']
+      },
+      {
+        id: 'ex5',
+        title: 'Экстренное торможение',
+        subtitle: 'Эффективная остановка с максимальным замедлением',
+        goal: 'Дозированное одновременное торможение обоими контурами без блокировки колёс.',
+        tips: [
+          'Нарастающее нажатие переднего тормоза (загрузка вилки).',
+          'Задний тормоз нажимайте сразу, но ослабляйте по мере разгрузки зада.',
+          'Сцепление выжимайте ближе к полной остановке.'
+        ],
+        mistakes: ['Резкий удар по переднему тормозу', 'Блокировка заднего колеса в юз']
+      }
+    ];
+
+    // Helper: Dates generator (today + 6 days)
+    function generateDays() {
+      const days = [];
+      const now = new Date();
+      const ruMonths = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+      const ruMonthsFull = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+      const ruDows = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() + i);
+        const iso = d.toISOString().split('T')[0];
+        let dow = ruDows[d.getDay()];
+        if (i === 0) dow = "Сегодня";
+        else if (i === 1) dow = "Завтра";
+
+        const dom = `${d.getDate()} ${ruMonths[d.getMonth()]}`;
+        const fullDisplay = (i === 0) ? `Сегодня, ${d.getDate()} ${ruMonthsFull[d.getMonth()]}` :
+                            (i === 1) ? `Завтра, ${d.getDate()} ${ruMonthsFull[d.getMonth()]}` :
+                            `${dow}, ${d.getDate()} ${ruMonthsFull[d.getMonth()]}`;
+
+        days.push({ iso, dow, dom, fullDisplay, isToday: i === 0, isTomorrow: i === 1 });
+      }
+      return days;
+    }
+
+    const DAYS_LIST = generateDays();
+
+    // Default Initial State
+    function getDefaultState() {
+      const todayIso = DAYS_LIST[0].iso;
+      const tomorrowIso = DAYS_LIST[1].iso;
+      const inThreeDaysIso = DAYS_LIST[3].iso;
+
+      return {
+        role: 'student', // 'student' | 'admin'
+        studentTab: 'booking', // 'booking' | 'lessons' | 'theory'
+        profile: {
+          name: 'Ирина',
+          course: 'Базовый курс',
+          totalLessons: 10,
+          remainingLessons: 6,
+          phone: '+7 (999) 450-32-10',
+          canBook90Minutes: true
+        },
+        instructors: DEFAULT_INSTRUCTORS,
+        motorcycles: DEFAULT_MOTORCYCLES,
+        gear: DEFAULT_GEAR,
+        selectedDate: todayIso,
+        selectedDuration: 60,
+        selectedInstructor: 'all',
+        selectedSlot: null,
+        selectedMoto: 'moto_1',
+        adminInstructorFilter: 'all',
+        sessions: [
+          {
+            id: 'sess_1',
+            dateIso: tomorrowIso,
+            dateDisplay: DAYS_LIST[1].fullDisplay,
+            timeSlot: '10:00',
+            duration: 60,
+            instructorName: 'Алексей',
+            motorcycleName: 'KTM Duke 200',
+            studentName: 'Ирина Коробкова',
+            status: 'CONFIRMED',
+            isBlocked: false
+          },
+          {
+            id: 'sess_2',
+            dateIso: inThreeDaysIso,
+            dateDisplay: DAYS_LIST[3].fullDisplay,
+            timeSlot: '14:00',
+            duration: 90,
+            instructorName: 'Анна',
+            motorcycleName: 'Yamaha YBR 125',
+            studentName: 'Ирина Коробкова',
+            status: 'CONFIRMED',
+            isBlocked: false
+          },
+          {
+            id: 'sess_block_today',
+            dateIso: todayIso,
+            dateDisplay: DAYS_LIST[0].fullDisplay,
+            timeSlot: '13:00',
+            duration: 60,
+            instructorName: 'Алексей',
+            motorcycleName: 'Yamaha YBR 125',
+            studentName: 'Администратор',
+            status: 'CONFIRMED',
+            isBlocked: true,
+            blockReason: 'Техперерыв площадки'
+          },
+          {
+            id: 'sess_other_today',
+            dateIso: todayIso,
+            dateDisplay: DAYS_LIST[0].fullDisplay,
+            timeSlot: '17:00',
+            duration: 60,
+            instructorName: 'Александр',
+            motorcycleName: 'Voge 300AC',
+            studentName: 'Артём Новиков',
+            status: 'CONFIRMED',
+            isBlocked: false
+          },
+          {
+            id: 'sess_past_1',
+            dateIso: '2026-12-12',
+            dateDisplay: 'Вчера, 12 декабря',
+            timeSlot: '15:00',
+            duration: 60,
+            instructorName: 'Алексей',
+            motorcycleName: 'Yamaha YBR 125',
+            studentName: 'Ирина Коробкова',
+            status: 'COMPLETED',
+            feedback: 'Откатано отлично. Уверенное прохождение змейки и габаритного коридора.'
+          }
+        ]
+      };
+    }
+
+    // State instance
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state = getDefaultState();
+      saveState();
+      renderApp();
+      showToast('Демо-данные успешно сброшены к начальному состоянию!');
+    }
+
+    // Navigation & Roles
+    function switchRole(role) {
+      state.role = role;
+      saveState();
+      renderApp();
+    }
+
+    function switchStudentTab(tab) {
+      state.studentTab = tab;
+      saveState();
+      renderApp();
+    }
+
+    // Toast helper
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3500);
+    }
+
+    // Modal helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Package Selection
+    let selectedPackageCount = 5;
+    let selectedPackageTitle = "5 тренировок";
+    function selectPackage(count, title) {
+      selectedPackageCount = count;
+      selectedPackageTitle = title;
+      [1, 5, 10].forEach(c => {
+        const item = document.getElementById(`pkg-item-${c}`);
+        if (item) item.classList.toggle('selected', c === count);
+      });
+    }
+
+    function submitPackageRequest() {
+      closeModal('modal-buy-lessons');
+      showToast(`Заявка на «${selectedPackageTitle}» отправлена администратору! В демо-режиме занятия также можно начислить в режиме Админа.`);
+    }
+
+    /* =====================================================================
+       RENDER LOGIC
+       ===================================================================== */
+    function renderApp() {
+      // Update Role Buttons in Header
+      const isStudent = state.role === 'student';
+      document.getElementById('btn-role-student').classList.toggle('active', isStudent);
+      document.getElementById('btn-role-admin').classList.toggle('active', !isStudent);
+
+      // Bottom Nav visibility
+      document.getElementById('student-bottom-nav').style.display = isStudent ? 'flex' : 'none';
+      if (isStudent) {
+        document.getElementById('nav-btn-booking').classList.toggle('active', state.studentTab === 'booking');
+        document.getElementById('nav-btn-lessons').classList.toggle('active', state.studentTab === 'lessons');
+        document.getElementById('nav-btn-theory').classList.toggle('active', state.studentTab === 'theory');
+      }
+
+      // Render Active View
+      const main = document.getElementById('main-content');
+      if (isStudent) {
+        if (state.studentTab === 'booking') main.innerHTML = renderStudentBooking();
+        else if (state.studentTab === 'lessons') main.innerHTML = renderStudentLessons();
+        else if (state.studentTab === 'theory') main.innerHTML = renderStudentTheory();
+      } else {
+        main.innerHTML = renderAdminDashboard();
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       VIEW 1: Student Booking Tab
+       --------------------------------------------------------------------- */
+    function renderStudentBooking() {
+      const p = state.profile;
+      const progressPercent = Math.min(100, Math.round((p.remainingLessons / p.totalLessons) * 100));
+
+      // 1. Profile Box HTML
+      let html = `
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="avatar-block">
+              <div class="avatar-circle">${p.name[0]}</div>
+              <div class="avatar-info">
+                <h2>${p.name} <span class="course-badge">${p.course}</span></h2>
+                <p class="contract-no">Договор № RS-2026/84 • Активен</p>
+              </div>
+            </div>
+            <button class="btn-buy" onclick="openModal('modal-buy-lessons')">
+              + Докупить
+            </button>
+          </div>
+
+          <div class="balance-box">
+            <div class="balance-row">
+              <div>
+                <div class="balance-label">Баланс тренировок</div>
+                <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 2px;">
+                  <span style="font-size: 13px;">Осталось</span>
+                  <span class="balance-val">${p.remainingLessons}</span>
+                  <span class="balance-total">из ${p.totalLessons} занятий</span>
+                </div>
+              </div>
+              <div class="status-pill">${p.remainingLessons > 0 ? 'Активен' : 'Пополните'}</div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 2. Date Ribbon
+      html += `
+        <div>
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              1. Выберите дату занятия
+            </div>
+            <div class="section-subtitle">Ближайшие 7 дней</div>
+          </div>
+          <div class="date-ribbon">
+            ${DAYS_LIST.map(d => `
+              <div class="date-card ${d.iso === state.selectedDate ? 'active' : ''}" onclick="selectDate('${d.iso}')">
+                <div class="date-dow">${d.dow}</div>
+                <div class="date-dom">${d.dom}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // 3. Duration Selector (60 standard vs 90 exception)
+      const can90 = p.canBook90Minutes;
+      html += `
+        <div>
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              2. Длительность тренировки
+            </div>
+          </div>
+          <div class="duration-grid">
+            <div class="duration-btn ${state.selectedDuration === 60 ? 'active' : ''}" onclick="selectDuration(60)">
+              <div class="duration-title">60 минут</div>
+              <div class="duration-sub">Стандартное занятие</div>
+            </div>
+            <div class="duration-btn ${state.selectedDuration === 90 ? 'active' : ''} ${!can90 ? 'disabled' : ''}" onclick="${can90 ? 'selectDuration(90)' : 'showToast(\'90 минут требуют разрешения администратора\')'}">
+              <div class="duration-title">90 минут</div>
+              <div class="duration-sub">${can90 ? 'Исключение (расширенное)' : 'Заблокировано админом'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 4. 2x2 Instructor Grid (Любой свободный, Алексей, Александр, Анна)
+      const isAny = state.selectedInstructor === 'all';
+      html += `
+        <div>
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              3. Инструктор
+            </div>
+          </div>
+          <div class="instructor-grid">
+            <button class="instructor-btn ${isAny ? 'active' : ''}" onclick="selectInstructor('all')">
+              <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              Любой свободный
+            </button>
+
+            ${state.instructors.map(inst => `
+              <button class="instructor-btn ${state.selectedInstructor === inst.id ? 'active' : ''}" onclick="selectInstructor('${inst.id}')">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                ${inst.name}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // 5. Hourly Slots Grid
+      const daySessions = state.sessions.filter(s => s.dateIso === state.selectedDate && s.status === 'CONFIRMED');
+      html += `
+        <div>
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              4. Свободные почасовые слоты
+            </div>
+            <div class="section-subtitle">База: ${state.selectedDuration} мин</div>
+          </div>
+          <div class="slots-grid">
+            ${TIME_SLOTS.map(slot => {
+              const occ = daySessions.find(s => s.timeSlot === slot);
+              const isOccupied = !!occ;
+              const isSelected = slot === state.selectedSlot && !isOccupied;
+              const reason = occ ? (occ.isBlocked ? (occ.blockReason || 'Техперерыв') : 'Занято') : `${state.selectedDuration} мин`;
+
+              return `
+                <div class="slot-box ${isOccupied ? 'occupied' : ''} ${isSelected ? 'active' : ''}"
+                     onclick="${isOccupied ? '' : `selectSlot('${slot}')`}">
+                  <div class="slot-time">${slot}</div>
+                  <div class="slot-label">${reason}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      // 6. Motorcycle Selection
+      html += `
+        <div>
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M12 17h4l2-6H9l-2 3H3"/><path d="M14 6l-3 5"/></svg>
+              5. Выбор мотоцикла
+            </div>
+            <div class="section-subtitle">Парк: 6 байков</div>
+          </div>
+          <div class="moto-grid">
+            ${state.motorcycles.map(moto => {
+              const isMaint = moto.status === 'MAINTENANCE';
+              const isSel = moto.id === state.selectedMoto && !isMaint;
+              return `
+                <div class="moto-card ${isMaint ? 'maintenance' : ''} ${isSel ? 'active' : ''}"
+                     onclick="${isMaint ? '' : `selectMoto('${moto.id}')`}">
+                  <div class="moto-top">
+                    <svg viewBox="0 0 24 24"><path d="M19 7c0-1.1-.9-2-2-2h-3v2h3v2.65L13.52 14H10V9H6c-2.21 0-4 1.79-4 4v5h2c0 1.66 1.34 3 3 3s3-1.34 3-3h4c0 1.66 1.34 3 3 3s3-1.34 3-3h3v-7h-4V7zM7 19c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm10 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>
+                    <span class="moto-badge ${isMaint ? 'amber' : 'green'}">${isMaint ? 'ТО / Ремонт' : moto.category}</span>
+                  </div>
+                  <div class="moto-name">${moto.model}</div>
+                  <div class="moto-engine">${moto.engine}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      // 7. Venue Note
+      html += `
+        <div class="venue-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div class="venue-info">
+            <h4>Всесезонная крытая площадка</h4>
+            <p>ул. Крылатская, 8 • Сухой ровный асфальт в любую погоду. Бесплатная отмена за 24 ч.</p>
+          </div>
+        </div>
+      `;
+
+      // 8. Submit Button
+      const hasLessons = p.remainingLessons > 0;
+      const canSubmit = hasLessons && state.selectedSlot;
+      const submitText = !hasLessons ? 'Пополнить пакет занятий' :
+                         state.selectedSlot ? `Подтвердить запись на ${state.selectedSlot} (${state.selectedDuration} мин, –1 зан.)` :
+                         'Выберите почасовой слот выше';
+
+      html += `
+        <button class="btn-submit" ${canSubmit || !hasLessons ? '' : 'disabled'} onclick="confirmBooking()">
+          ${submitText}
+        </button>
+      `;
+
+      return html;
+    }
+
+    /* ---------------------------------------------------------------------
+       VIEW 2: Student My Lessons Tab
+       --------------------------------------------------------------------- */
+    function renderStudentLessons() {
+      const p = state.profile;
+      const progressPercent = Math.min(100, Math.round((p.remainingLessons / p.totalLessons) * 100));
+
+      const upcoming = state.sessions.filter(s => s.status === 'CONFIRMED' && !s.isBlocked && s.studentName.includes('Ирина'));
+      const past = state.sessions.filter(s => s.status === 'COMPLETED' || s.status === 'NO_SHOW');
+
+      let html = `
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="avatar-block">
+              <div class="avatar-circle">${p.name[0]}</div>
+              <div class="avatar-info">
+                <h2>${p.name} <span class="course-badge">${p.course}</span></h2>
+                <p class="contract-no">Договор № RS-2026/84</p>
+              </div>
+            </div>
+            <button class="btn-buy" onclick="openModal('modal-buy-lessons')">+ Докупить</button>
+          </div>
+          <div class="balance-box" style="margin-top: 10px;">
+            <div class="balance-row">
+              <div class="balance-label">Осталось ${p.remainingLessons} из ${p.totalLessons} занятий</div>
+              <div class="status-pill">${p.remainingLessons > 0 ? 'Активен' : 'Пополните'}</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: ${progressPercent}%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card" style="border-color: rgba(217, 70, 143, 0.4);">
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--pink-light)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">Регламент крытой площадки Ride Smart</div>
+              <div style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">Бесплатная отмена и перенос доступны не позднее чем за 24 часа. Стандартная тренировка длится 60 минут.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Предстоящие тренировки (${upcoming.length})</div>
+          <button style="background: transparent; border: none; color: var(--pink-light); font-size: 12px; font-weight: 700; cursor: pointer;" onclick="switchStudentTab('booking')">+ Записаться</button>
+        </div>
+      `;
+
+      if (upcoming.length === 0) {
+        html += `
+          <div class="card" style="text-align: center; padding: 24px;">
+            <p style="font-size: 13px; color: var(--text-gray);">У вас пока нет запланированных тренировок</p>
+            <button class="btn-submit" style="margin-top: 12px; height: 42px;" onclick="switchStudentTab('booking')">Перейти к записи</button>
+          </div>
+        `;
+      } else {
+        html += upcoming.map(sess => `
+          <div class="session-card">
+            <div class="session-top">
+              <div style="display: flex; align-items: center;">
+                <span class="slot-pill">${sess.timeSlot} (${sess.duration} мин)</span>
+                <span class="session-date">${sess.dateDisplay}</span>
+              </div>
+              <span class="status-pill">Беспл. отмена</span>
+            </div>
+            <div class="details-box">
+              <div class="detail-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="10"/></svg>
+                Мотоцикл: <b>${sess.motorcycleName}</b>
+              </div>
+              <div class="detail-item">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg>
+                Инструктор: <b>${sess.instructorName}</b>
+              </div>
+              <div class="detail-item">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg>
+                Всесезонная крытая площадка • ул. Крылатская 8
+              </div>
+            </div>
+            <div class="session-actions">
+              <button class="btn-secondary" onclick="openRescheduleModal('${sess.id}')">Перенести</button>
+              <button class="btn-cancel" onclick="openCancelModal('${sess.id}')">Отменить</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Past Sessions
+      html += `
+        <div class="section-header" style="margin-top: 10px;">
+          <div class="section-title">История пройденных тренировок (${past.length})</div>
+        </div>
+      `;
+
+      html += past.map(sess => `
+        <div class="card" style="padding: 12px;">
+          <div class="session-top">
+            <span style="font-size: 13px; font-weight: 700;">${sess.dateDisplay} • ${sess.timeSlot} (${sess.duration} мин)</span>
+            <span class="status-pill">Откатано ✓</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-gray); margin-top: 4px;">
+            ${sess.motorcycleName} • Инструктор: ${sess.instructorName}
+          </div>
+          ${sess.feedback ? `<div style="margin-top: 6px; padding: 8px; background: var(--bg-black); border-radius: 8px; font-size: 11px; color: #FFF;">💬 ${sess.feedback}</div>` : ''}
+        </div>
+      `).join('');
+
+      return html;
+    }
+
+    /* ---------------------------------------------------------------------
+       VIEW 3: Student Theory & Track Tab
+       --------------------------------------------------------------------- */
+    function renderStudentTheory() {
+      const checkedCount = state.gear.filter(g => g.checked).length;
+      const totalCount = state.gear.length;
+      const gearReady = checkedCount === totalCount;
+      const progressPercent = Math.round((checkedCount / totalCount) * 100);
+
+      let html = `
+        <!-- Hero Banner -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="height: 150px; background: linear-gradient(135deg, #1C1525, #0A0A0B); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; position: relative; border-bottom: 2px solid var(--pink-primary);">
+            <div style="position: absolute; right: 10px; top: 10px; opacity: 0.15;">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="var(--pink-primary)"><path d="M12 2C7.5 2 3.8 5.4 3.5 10c-.3 4.5 2.5 8.5 6.8 9.6l.7 2.4h2l.7-2.4c4.3-1.1 7.1-5.1 6.8-9.6C20.2 5.4 16.5 2 12 2z"/></svg>
+            </div>
+            <span class="status-pill" style="align-self: flex-start; margin-bottom: 6px;">ВСЕСЕЗОННАЯ КРЫТАЯ ПЛОЩАДКА 1 800 м²</span>
+            <h2 style="font-size: 18px; font-weight: 900;">Крытый мототрек в Крылатском</h2>
+            <p style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">Идеальное сцепление в любую погоду. Безаварийное вождение!</p>
+          </div>
+        </div>
+
+        <!-- Equipment Checklist -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Чек-лист экипировки перед выездом</div>
+              <div class="section-subtitle">${checkedCount} из ${totalCount} элементов надето</div>
+            </div>
+            <span class="status-pill" style="background: ${gearReady ? 'var(--green-bg)' : 'var(--amber-bg)'}; color: ${gearReady ? 'var(--green-status)' : 'var(--amber-status)'}; border-color: ${gearReady ? 'var(--green-status)' : 'var(--amber-status)'};">
+              ${gearReady ? 'Готово к старту ✓' : 'Проверьте'}
+            </span>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${progressPercent}%; background: ${gearReady ? 'var(--green-status)' : 'var(--pink-primary)'};"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px;">
+            ${state.gear.map(g => `
+              <div class="gear-item ${g.checked ? 'checked' : ''}" onclick="toggleGear('${g.id}')">
+                <div class="gear-checkbox">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; color: ${g.checked ? '#FFF' : 'var(--text-gray)'};">${g.title}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">${g.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Exercises List -->
+        <div class="section-header">
+          <div class="section-title">Упражнения на площадке (${EXERCISES.length})</div>
+        </div>
+
+        ${EXERCISES.map(ex => `
+          <div class="exercise-card" id="ex-card-${ex.id}" onclick="toggleExercise('${ex.id}')">
+            <div class="exercise-header">
+              <div>
+                <div style="font-size: 14px; font-weight: 800; color: #FFF;">${ex.title}</div>
+                <div style="font-size: 11px; color: var(--text-gray);">${ex.subtitle}</div>
+              </div>
+              <div class="ex-arrow">▼</div>
+            </div>
+            <div class="exercise-body">
+              <div style="background: var(--bg-black); padding: 10px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <b style="color: var(--pink-light);">Цель:</b> ${ex.goal}
+              </div>
+              <div>
+                <b style="color: var(--pink-light);">💡 Советы инструкторов Ride Smart:</b>
+                <ul style="padding-left: 16px; margin-top: 4px; line-height: 1.5; color: #FFF;">
+                  ${ex.tips.map(t => `<li>${t}</li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <b style="color: var(--red-status);">❌ Частые ошибки:</b>
+                <ul style="padding-left: 16px; margin-top: 4px; line-height: 1.5; color: var(--text-gray);">
+                  ${ex.mistakes.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+
+      return html;
+    }
+
+    /* ---------------------------------------------------------------------
+       VIEW 4: Admin / Instructor Dashboard
+       --------------------------------------------------------------------- */
+    function renderAdminDashboard() {
+      const p = state.profile;
+      const daySessions = state.sessions.filter(s => s.dateIso === state.selectedDate && s.status !== 'CANCELLED');
+      const bookedCount = daySessions.filter(s => !s.isBlocked && s.status === 'CONFIRMED').length;
+      const freeSlots = TIME_SLOTS.length - daySessions.length;
+      const loadPercent = Math.round((daySessions.length / TIME_SLOTS.length) * 100);
+
+      let html = `
+        <!-- Student Balance & 90-min exception toggle -->
+        <div class="card" style="border-color: rgba(217, 70, 143, 0.5);">
+          <div class="card-title-row">
+            <div>
+              <div class="section-title">Начислить занятия ученице</div>
+              <div style="font-size: 11px; color: var(--pink-light); margin-top: 2px;">
+                Ирина • Баланс: ${p.remainingLessons} из ${p.totalLessons} зан.
+              </div>
+            </div>
+            <span class="slot-pill">${p.remainingLessons} зан.</span>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <button class="btn-secondary" onclick="addLessons(1)">+1 зан</button>
+            <button class="btn-submit" style="height: 38px; font-size: 12px;" onclick="addLessons(5)">+5 зан</button>
+            <button class="btn-secondary" style="color: var(--pink-light); border-color: var(--pink-primary);" onclick="addLessons(10)">+10 зан</button>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 4px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">Разрешить слоты по 90 минут</div>
+              <div style="font-size: 11px; color: ${p.canBook90Minutes ? 'var(--green-status)' : 'var(--text-muted)'};">
+                ${p.canBook90Minutes ? 'Разрешено: Ирина может бронировать 90 мин' : 'Заблокировано: только стандарт 60 мин'}
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${p.canBook90Minutes ? 'checked' : ''} onchange="toggle90MinPermission()">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Date Selector for Admin -->
+        <div>
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div class="section-title">Расписание площадки на день:</div>
+          </div>
+          <div class="date-ribbon">
+            ${DAYS_LIST.map(d => `
+              <div class="date-card ${d.iso === state.selectedDate ? 'active' : ''}" onclick="selectDate('${d.iso}')">
+                <div class="date-dow">${d.dow}</div>
+                <div class="date-dom">${d.dom}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar">
+          <div class="summary-item">
+            <div class="summary-num">${daySessions.length}</div>
+            <div class="summary-lbl">Броней дня</div>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-item">
+            <div class="summary-num" style="color: ${loadPercent > 75 ? 'var(--amber-status)' : 'var(--green-status)'};">${loadPercent}%</div>
+            <div class="summary-lbl">Загрузка трека</div>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-item">
+            <div class="summary-num" style="color: #FFF;">${freeSlots}</div>
+            <div class="summary-lbl">Свободных окон</div>
+          </div>
+        </div>
+
+        <!-- Admin Instructor Filter -->
+        <div>
+          <div style="font-size: 11px; color: var(--text-gray); margin-bottom: 6px;">Фильтр по инструкторам:</div>
+          <div class="filter-chips-row">
+            <button class="chip-btn ${state.adminInstructorFilter === 'all' ? 'active' : ''}" onclick="filterAdminInstructor('all')">Все инструкторы</button>
+            ${state.instructors.map(inst => `
+              <button class="chip-btn ${state.adminInstructorFilter === inst.name ? 'active' : ''}" onclick="filterAdminInstructor('${inst.name}')">${inst.name}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Schedule of the Day -->
+        <div class="section-header">
+          <div class="section-title">Почасовые слоты дня (${TIME_SLOTS.length} окон)</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${TIME_SLOTS.map(slot => {
+            const sess = daySessions.find(s => s.timeSlot === slot && (state.adminInstructorFilter === 'all' || s.instructorName === state.adminInstructorFilter || s.isBlocked));
+
+            if (!sess) {
+              return `
+                <div class="admin-slot-card">
+                  <div class="slot-row-top">
+                    <div style="display: flex; align-items: center;">
+                      <span class="slot-tag gray">${slot}</span>
+                      <span class="slot-user" style="color: var(--text-muted);">Свободное окно (60 мин)</span>
+                    </div>
+                    <button class="btn-reset" style="font-size: 11px; padding: 4px 8px;" onclick="openBlockSlotModal('${slot}')">Заблокировать</button>
+                  </div>
+                </div>
+              `;
+            }
+
+            if (sess.isBlocked) {
+              return `
+                <div class="admin-slot-card blocked">
+                  <div class="slot-row-top">
+                    <div style="display: flex; align-items: center;">
+                      <span class="slot-tag" style="background: var(--amber-status);">${slot}</span>
+                      <span class="slot-user">${sess.blockReason || 'Техперерыв'}</span>
+                    </div>
+                    <span class="moto-badge amber">Перерыв</span>
+                  </div>
+                  <div style="margin-top: 6px;">
+                    <button class="btn-secondary" style="height: 32px; font-size: 11px; border-color: var(--amber-status); color: var(--amber-status);" onclick="unblockSlot('${sess.id}')">Разблокировать окно</button>
+                  </div>
+                </div>
+              `;
+            }
+
+            const isDone = sess.status === 'COMPLETED';
+            const isNoShow = sess.status === 'NO_SHOW';
+
+            return `
+              <div class="admin-slot-card ${isDone ? 'completed' : ''}">
+                <div class="slot-row-top">
+                  <div style="display: flex; align-items: center;">
+                    <span class="slot-tag">${slot}</span>
+                    <span class="slot-user">${sess.studentName} (${sess.duration} мин)</span>
+                  </div>
+                  <span class="moto-badge ${isDone ? 'green' : 'amber'}">${isDone ? 'Откатал ✓' : isNoShow ? 'Прогул ✕' : 'Записан'}</span>
+                </div>
+                <div style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">
+                  Байк: <b>${sess.motorcycleName}</b> • Инструктор: <b>${sess.instructorName}</b>
+                </div>
+                ${!isDone && !isNoShow ? `
+                  <div class="admin-actions">
+                    <button class="btn-act-done" onclick="markDone('${sess.id}')">Откатал ✓</button>
+                    <button class="btn-act-noshow" onclick="markNoShow('${sess.id}')">Прогул ✕</button>
+                    <button class="btn-act-cancel" onclick="adminCancel('${sess.id}')">Отменить</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Garage Fleet -->
+        <div class="section-header" style="margin-top: 10px;">
+          <div class="section-title">Гараж школы (6 мотоциклов)</div>
+          <div class="section-subtitle">Статус влияет на бронь</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          ${state.motorcycles.map(moto => {
+            const isAct = moto.status === 'ACTIVE';
+            return `
+              <div class="garage-row ${isAct ? '' : 'repair'}">
+                <div>
+                  <div style="font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+                    ${moto.model}
+                    <span class="moto-badge ${isAct ? 'green' : 'amber'}">${isAct ? 'На ходу' : 'В ремонте'}</span>
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-gray); margin-top: 2px;">
+                    ${moto.category} • ${moto.engine} • ${moto.plate}
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" ${isAct ? 'checked' : ''} onchange="toggleMotoStatus('${moto.id}')">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      return html;
+    }
+
+    /* =====================================================================
+       INTERACTION HANDLERS
+       ===================================================================== */
+    function selectDate(iso) {
+      state.selectedDate = iso;
+      state.selectedSlot = null;
+      saveState();
+      renderApp();
+    }
+
+    function selectDuration(dur) {
+      state.selectedDuration = dur;
+      saveState();
+      renderApp();
+    }
+
+    function selectInstructor(id) {
+      state.selectedInstructor = id;
+      saveState();
+      renderApp();
+    }
+
+    function selectSlot(slot) {
+      state.selectedSlot = slot;
+      saveState();
+      renderApp();
+    }
+
+    function selectMoto(id) {
+      state.selectedMoto = id;
+      saveState();
+      renderApp();
+    }
+
+    function filterAdminInstructor(name) {
+      state.adminInstructorFilter = name;
+      saveState();
+      renderApp();
+    }
+
+    function confirmBooking() {
+      if (state.profile.remainingLessons <= 0) {
+        openModal('modal-buy-lessons');
+        showToast('У вас закончились занятия на балансе. Пожалуйста, пополните пакет.');
+        return;
+      }
+      if (!state.selectedSlot) {
+        showToast('Пожалуйста, выберите удобное время занятия.');
+        return;
+      }
+
+      const dur = state.selectedDuration;
+      if (dur === 90 && !state.profile.canBook90Minutes) {
+        showToast('Слоты по 90 минут требуют разрешения администратора.');
+        return;
+      }
+
+      // Check next slot if 90 min
+      if (dur === 90) {
+        const idx = TIME_SLOTS.indexOf(state.selectedSlot);
+        if (idx >= 0 && idx + 1 < TIME_SLOTS.length) {
+          const nextSlot = TIME_SLOTS[idx + 1];
+          const occupied = state.sessions.some(s => s.dateIso === state.selectedDate && s.timeSlot === nextSlot && s.status === 'CONFIRMED');
+          if (occupied) {
+            showToast(`Для бронирования 90 минут следующий час (${nextSlot}) должен быть свободен.`);
+            return;
+          }
+        }
+      }
+
+      const moto = state.motorcycles.find(m => m.id === state.selectedMoto);
+      if (!moto || moto.status === 'MAINTENANCE') {
+        showToast('Выбранный мотоцикл на ТО или в ремонте.');
+        return;
+      }
+
+      let instName = 'Алексей';
+      if (state.selectedInstructor !== 'all') {
+        const inst = state.instructors.find(i => i.id === state.selectedInstructor);
+        if (inst) instName = inst.name;
+      }
+
+      const dayObj = DAYS_LIST.find(d => d.iso === state.selectedDate) || DAYS_LIST[0];
+
+      // Create new session
+      const newSess = {
+        id: 'sess_' + Date.now(),
+        dateIso: state.selectedDate,
+        dateDisplay: dayObj.fullDisplay,
+        timeSlot: state.selectedSlot,
+        duration: dur,
+        instructorName: instName,
+        motorcycleName: moto.model,
+        studentName: state.profile.name + ' Коробкова',
+        status: 'CONFIRMED',
+        isBlocked: false
+      };
+
+      state.sessions.unshift(newSess);
+      state.profile.remainingLessons--;
+      state.selectedSlot = null;
+      state.studentTab = 'lessons'; // Switch to my lessons
+      saveState();
+      renderApp();
+      showToast(`Вы успешно записались на ${dayObj.fullDisplay} в ${newSess.timeSlot} (${dur} мин)! Списано 1 занятие.`);
+    }
+
+    // Cancellation
+    let sessionToCancelId = null;
+    function openCancelModal(id) {
+      sessionToCancelId = id;
+      const sess = state.sessions.find(s => s.id === id);
+      if (!sess) return;
+
+      document.getElementById('cancel-title').textContent = `Отмена тренировки: ${sess.dateDisplay} в ${sess.timeSlot}`;
+      document.getElementById('cancel-desc').innerHTML = `
+        <p><b>Правило мотошколы Ride Smart:</b></p>
+        <p style="margin-top: 4px; color: var(--text-gray);">Бесплатная отмена доступна не позднее чем за 24 часа. При своевременной отмене 1 тренировка вернётся на ваш баланс.</p>
+      `;
+      openModal('modal-cancel');
+    }
+
+    function executeCancelSession() {
+      if (!sessionToCancelId) return;
+      const idx = state.sessions.findIndex(s => s.id === sessionToCancelId);
+      if (idx !== -1) {
+        state.sessions.splice(idx, 1);
+        state.profile.remainingLessons++; // refunded
+      }
+      closeModal('modal-cancel');
+      saveState();
+      renderApp();
+      showToast('Занятие успешно отменено. Тренировка возвращена на ваш баланс!');
+    }
+
+    // Rescheduling
+    let sessionToRescheduleId = null;
+    let rescheduleDate = null;
+    let rescheduleSlot = null;
+    function openRescheduleModal(id) {
+      sessionToRescheduleId = id;
+      const sess = state.sessions.find(s => s.id === id);
+      if (!sess) return;
+
+      rescheduleDate = DAYS_LIST[0].iso;
+      rescheduleSlot = sess.timeSlot;
+
+      document.getElementById('reschedule-curr-info').textContent = `Текущая: ${sess.dateDisplay} в ${sess.timeSlot} (${sess.duration} мин)`;
+
+      // Render ribbon
+      const ribbon = document.getElementById('reschedule-date-ribbon');
+      ribbon.innerHTML = DAYS_LIST.map(d => `
+        <div class="date-card ${d.iso === rescheduleDate ? 'active' : ''}" onclick="setRescheduleDate('${d.iso}', this)">
+          <div class="date-dow">${d.dow}</div>
+          <div class="date-dom">${d.dom}</div>
+        </div>
+      `).join('');
+
+      renderRescheduleSlots();
+      openModal('modal-reschedule');
+    }
+
+    function setRescheduleDate(iso, el) {
+      rescheduleDate = iso;
+      document.querySelectorAll('#reschedule-date-ribbon .date-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderRescheduleSlots();
+    }
+
+    function renderRescheduleSlots() {
+      const grid = document.getElementById('reschedule-slots-grid');
+      const daySessions = state.sessions.filter(s => s.dateIso === rescheduleDate && s.status === 'CONFIRMED' && s.id !== sessionToRescheduleId);
+
+      grid.innerHTML = TIME_SLOTS.map(slot => {
+        const occ = daySessions.some(s => s.timeSlot === slot);
+        const isSel = slot === rescheduleSlot;
+        return `
+          <div class="slot-box ${occ ? 'occupied' : ''} ${isSel ? 'active' : ''}" onclick="${occ ? '' : `setRescheduleSlot('${slot}', this)`}">
+            <div class="slot-time">${slot}</div>
+            <div class="slot-label">${occ ? 'Занято' : 'Свободно'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setRescheduleSlot(slot, el) {
+      rescheduleSlot = slot;
+      document.querySelectorAll('#reschedule-slots-grid .slot-box').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function confirmReschedule() {
+      if (!sessionToRescheduleId || !rescheduleSlot) {
+        showToast('Пожалуйста, выберите свободный слот.');
+        return;
+      }
+      const sess = state.sessions.find(s => s.id === sessionToRescheduleId);
+      if (sess) {
+        const dObj = DAYS_LIST.find(d => d.iso === rescheduleDate) || DAYS_LIST[0];
+        sess.dateIso = rescheduleDate;
+        sess.dateDisplay = dObj.fullDisplay;
+        sess.timeSlot = rescheduleSlot;
+      }
+      closeModal('modal-reschedule');
+      saveState();
+      renderApp();
+      showToast('Тренировка успешно перенесена!');
+    }
+
+    // Admin Actions
+    function addLessons(count) {
+      state.profile.totalLessons += count;
+      state.profile.remainingLessons += count;
+      saveState();
+      renderApp();
+      showToast(`Начислено +${count} занятий! Баланс: ${state.profile.remainingLessons}`);
+    }
+
+    function toggle90MinPermission() {
+      state.profile.canBook90Minutes = !state.profile.canBook90Minutes;
+      saveState();
+      renderApp();
+      showToast(state.profile.canBook90Minutes ? 'Исключение 90 минут разрешено для ученицы' : 'Исключение 90 минут заблокировано');
+    }
+
+    function markDone(id) {
+      const sess = state.sessions.find(s => s.id === id);
+      if (sess) {
+        sess.status = 'COMPLETED';
+        sess.feedback = 'Откатано отлично. Программа занятия выполнена в полном объёме.';
+      }
+      saveState();
+      renderApp();
+      showToast('Статус обновлён: Откатал ✓');
+    }
+
+    function markNoShow(id) {
+      const sess = state.sessions.find(s => s.id === id);
+      if (sess) {
+        sess.status = 'NO_SHOW';
+        sess.feedback = 'Неявка на тренировку. Занятие списано.';
+      }
+      saveState();
+      renderApp();
+      showToast('Статус обновлён: Прогул ✕');
+    }
+
+    function adminCancel(id) {
+      const idx = state.sessions.findIndex(s => s.id === id);
+      if (idx !== -1) {
+        state.sessions.splice(idx, 1);
+        state.profile.remainingLessons++;
+      }
+      saveState();
+      renderApp();
+      showToast('Слот отменён администратором. Занятие возвращено на баланс.');
+    }
+
+    let blockSlotTime = null;
+    let selectedBlockReason = "Обед / Техперерыв площадки";
+    const BLOCK_REASONS = ["Обед / Техперерыв площадки", "Техническое обслуживание мотопарка", "Подготовка разметки и упражнений", "Специальное мероприятие"];
+
+    function openBlockSlotModal(slot) {
+      blockSlotTime = slot;
+      document.getElementById('block-slot-info').textContent = `Слот: ${slot} (60 минут)`;
+      const list = document.getElementById('block-reasons-list');
+      list.innerHTML = BLOCK_REASONS.map((r, i) => `
+        <div style="background: var(--bg-black); padding: 10px; border-radius: 8px; border: 1px solid ${i === 0 ? 'var(--pink-primary)' : 'var(--border-color)'}; cursor: pointer; display: flex; align-items: center; gap: 8px;" onclick="selectBlockReason('${r}', this)">
+          <input type="radio" name="blockReason" ${i === 0 ? 'checked' : ''} style="accent-color: var(--pink-primary);">
+          <span style="font-size: 13px;">${r}</span>
+        </div>
+      `).join('');
+      openModal('modal-block-slot');
+    }
+
+    function selectBlockReason(reason, el) {
+      selectedBlockReason = reason;
+      document.querySelectorAll('#block-reasons-list div').forEach(d => {
+        d.style.borderColor = 'var(--border-color)';
+        d.querySelector('input').checked = false;
+      });
+      el.style.borderColor = 'var(--pink-primary)';
+      el.querySelector('input').checked = true;
+    }
+
+    function confirmBlockSlot() {
+      if (!blockSlotTime) return;
+      const dObj = DAYS_LIST.find(d => d.iso === state.selectedDate) || DAYS_LIST[0];
+      state.sessions.unshift({
+        id: 'block_' + Date.now(),
+        dateIso: state.selectedDate,
+        dateDisplay: dObj.fullDisplay,
+        timeSlot: blockSlotTime,
+        duration: 60,
+        instructorName: 'Администрация',
+        motorcycleName: 'Все мотоциклы',
+        studentName: 'Администратор',
+        status: 'CONFIRMED',
+        isBlocked: true,
+        blockReason: selectedBlockReason
+      });
+      closeModal('modal-block-slot');
+      saveState();
+      renderApp();
+      showToast(`Слот ${blockSlotTime} заблокирован: ${selectedBlockReason}`);
+    }
+
+    function unblockSlot(id) {
+      const idx = state.sessions.findIndex(s => s.id === id);
+      if (idx !== -1) state.sessions.splice(idx, 1);
+      saveState();
+      renderApp();
+      showToast('Слот разблокирован и доступен для записи.');
+    }
+
+    function toggleMotoStatus(id) {
+      const moto = state.motorcycles.find(m => m.id === id);
+      if (moto) {
+        moto.status = (moto.status === 'ACTIVE') ? 'MAINTENANCE' : 'ACTIVE';
+      }
+      saveState();
+      renderApp();
+      showToast(`Статус ${moto.model}: ${moto.status === 'ACTIVE' ? 'На ходу' : 'В ремонте'}`);
+    }
+
+    function toggleGear(id) {
+      const item = state.gear.find(g => g.id === id);
+      if (item) item.checked = !item.checked;
+      saveState();
+      renderApp();
+    }
+
+    function toggleExercise(id) {
+      const card = document.getElementById(`ex-card-${id}`);
+      if (card) card.classList.toggle('open');
+    }
+
+    // Initialize application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
